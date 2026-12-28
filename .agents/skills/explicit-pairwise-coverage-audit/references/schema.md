@@ -1,0 +1,16 @@
+# JSON input and report
+
+Required exact top-level fields:
+- `schema_version`: integer 1.
+- `factors`: object with 2–16 distinct factor identifiers, each mapped to a list of 1–32 unique level identifiers. Factor/row identifiers use ASCII letters first, then letters/digits/_.:-, max 96 chars. Level identifiers use the same alphabet but may start with a digit. Case-sensitive; no normalization.
+- `required_pairs`, `forbidden_pairs`: explicit arrays of pair objects; each max 8192 entries. At least one declared pair across both lists. Pair shape exactly `left_factor`, `left_level`, `right_factor`, `right_level`, all strings. Factors must differ, both factors and levels must be in the declared domain. Orientation is immaterial; canonical ordering lexicographically by factor name. Duplicates after orientation normalization or required/forbidden overlap are INVALID.
+- `observed_rows`: array of 0–512 objects with exact `id` (unique row identifier) and `levels` (object assigning exactly one known level to every declared factor). Repeated assignments with distinct row IDs are permitted. Unknown/missing factors or levels are INVALID, not inferred or silently skipped.
+- optional `claims`: object with optional fields `covered_required_pairs`, `missing_required_pairs`, `observed_forbidden_pairs`, each a pair array using the same rules and limits. Duplicate claim pairs INVALID; contradictory complete/subset claim values FAIL.
+
+Every row supplies each unordered pair of distinct factors once. The union of observed factor-level pairs is computed from rows only, not the unobserved full Cartesian product of factor levels. Required pairs absent from this union are missing. Forbidden pairs present in the union are violations. All observed pairs outside both explicitly declared sets are unclassified, not automatically permitted or prohibited. No inference of absent combinations or exclusions.
+
+Report sorted canonical pair objects under `covered_required_pairs`, `missing_required_pairs`, `observed_forbidden_pairs`. `forbidden_evidence` is an array of objects with `pair` and lexicographically sorted `row_ids` of every witness; pair order follows observed_forbidden_pairs. Include `observed_row_count`, `distinct_observed_pair_count`, `unclassified_observed_pair_count`, `missing_claims` (fixed order covered, missing, forbidden), and `contradictions` array of objects with `field`, `claimed`, `observed` (sorted canonical pair lists). Claims compared as sets, not input ordering or orientation.
+
+FAIL if missing required pairs, observed forbidden pairs or any contradiction. Otherwise REVIEW if no rows or any missing claim. Otherwise PASS. Exit 0 PASS, 1 FAIL, 2 REVIEW, 3 INVALID (status/error only). Output also includes schema_version=1 and status. No claim of higher-order interaction coverage or actual execution.
+
+Strict UTF-8 JSON, max 1 MiB, no duplicate JSON keys, floats, nonstandard constants or type coercion. POSIX-only regular file read, no-follow/nonblocking open and device/inode/mode/size/mtime/ctime comparisons pre-open, fd-open, post-read and final path. Reject final-component symlink/FIFO/directory/oversize and detected changes; parent directory symlinks not forbidden; not a malicious-filesystem or cryptographic-snapshot guarantee. No file writes, network or test execution.

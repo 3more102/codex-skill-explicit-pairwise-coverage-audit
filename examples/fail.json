@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "factors": {
+    "a": [
+      "x",
+      "y"
+    ],
+    "b": [
+      "u",
+      "v"
+    ],
+    "c": [
+      "0",
+      "1"
+    ]
+  },
+  "required_pairs": [
+    {
+      "left_factor": "a",
+      "left_level": "x",
+      "right_factor": "b",
+      "right_level": "u"
+    }
+  ],
+  "forbidden_pairs": [
+    {
+      "left_factor": "a",
+      "left_level": "y",
+      "right_factor": "c",
+      "right_level": "1"
+    }
+  ],
+  "observed_rows": [],
+  "claims": {
+    "covered_required_pairs": [],
+    "missing_required_pairs": [
+      {
+        "left_factor": "a",
+        "left_level": "x",
+        "right_factor": "b",
+        "right_level": "u"
+      }
+    ],
+    "observed_forbidden_pairs": []
+  }
+}

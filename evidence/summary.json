@@ -1,0 +1,11 @@
+{
+  "cases": 240,
+  "oracle": "independent pair-set enumeration on supplied rows, complete exact pair sets and witness row IDs",
+  "repeat_runs": 240,
+  "sha256_concat_stdout": "f6f65ed0b803f0363c17c97b5934482b6bc77d14a9a1a3e2e19b41f129fe910e",
+  "status_counts": {
+    "FAIL": 160,
+    "PASS": 40,
+    "REVIEW": 40
+  }
+}
